@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17191e">
+  <title>Orbit — One Core. Many Worlds.</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #17191e; color: #f3f1f8; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 560px); text-align: center; padding: 48px 32px; border: 1px solid #34313e; border-radius: 28px; background: linear-gradient(145deg, #211f29, #191a20); box-shadow: 0 24px 80px #0005; }
+    .mark { width: 76px; height: 76px; margin: 0 auto 24px; color: #9581cd; }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: .22em; font-weight: 650; }
+    .tagline { margin: 14px 0 0; color: #bdb5d2; font-size: 1rem; }
+    .status { display: inline-flex; align-items: center; gap: 9px; margin-top: 36px; padding: 10px 15px; border: 1px solid #45404f; border-radius: 999px; color: #d7d0e5; font-size: .9rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9581cd; box-shadow: 0 0 12px #9581cd99; }
+    p { margin: 22px 0 0; color: #a9a4b2; line-height: 1.65; }
+    footer { margin-top: 34px; color: #77727f; font-size: .78rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <ellipse cx="32" cy="32" rx="27" ry="11" stroke="currentColor" stroke-width="2.2" transform="rotate(-32 32 32)"/>
+      <ellipse cx="32" cy="32" rx="27" ry="11" stroke="currentColor" stroke-width="2.2" transform="rotate(32 32 32)"/>
+      <circle cx="32" cy="32" r="5.2" fill="currentColor"/>
+      <circle cx="54" cy="20" r="3.5" fill="currentColor"/>
+    </svg>
+    <h1>ORBIT</h1>
+    <div class="tagline">One Core. Many Worlds.</div>
+    <div class="status"><span class="dot"></span> Publish target initialized</div>
+    <p>This repository is the public deployment destination for the Orbit applications. The applications will appear here after the monorepo and deployment workflow are connected.</p>
+    <footer>Orbit · Static deployment</footer>
+  </main>
+</body>
+</html>
