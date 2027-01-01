@@ -3,35 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191e">
-  <title>Orbit — One Core. Many Worlds.</title>
+  <meta name="theme-color" content="#17191E">
+  <meta name="orbit-build-environment" content="PRODUCTION">
+  <meta name="orbit-build-version" content="0.1.0">
+  <meta name="orbit-source-sha" content="c2dc6be9694bcf3310bae9a0b61233d694928177">
+  <title>Orbit — Deployment Smoke Test</title>
   <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #17191e; color: #f3f1f8; }
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #17191E;
+      color: #F3F1F8;
+      font-synthesis: none;
+    }
     * { box-sizing: border-box; }
-    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
-    main { width: min(100%, 560px); text-align: center; padding: 48px 32px; border: 1px solid #34313e; border-radius: 28px; background: linear-gradient(145deg, #211f29, #191a20); box-shadow: 0 24px 80px #0005; }
-    .mark { width: 76px; height: 76px; margin: 0 auto 24px; color: #9581cd; }
-    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: .22em; font-weight: 650; }
-    .tagline { margin: 14px 0 0; color: #bdb5d2; font-size: 1rem; }
-    .status { display: inline-flex; align-items: center; gap: 9px; margin-top: 36px; padding: 10px 15px; border: 1px solid #45404f; border-radius: 999px; color: #d7d0e5; font-size: .9rem; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9581cd; box-shadow: 0 0 12px #9581cd99; }
-    p { margin: 22px 0 0; color: #a9a4b2; line-height: 1.65; }
-    footer { margin-top: 34px; color: #77727f; font-size: .78rem; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #9581CD20 0, transparent 48%),
+        #17191E;
+    }
+    main {
+      width: min(100%, 620px);
+      padding: clamp(30px, 7vw, 56px);
+      border: 1px solid #393541;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #24212D, #1B1C23);
+      box-shadow: 0 28px 90px #0006;
+    }
+    .orbit-mark { width: 66px; height: 66px; color: #9581CD; margin-bottom: 24px; }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #B7A9DB;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2.4rem, 9vw, 4rem); letter-spacing: .16em; font-weight: 650; }
+    .tagline { margin: 12px 0 0; color: #C9C2D7; font-size: 1.05rem; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 34px;
+      padding: 10px 14px;
+      border: 1px solid #514762;
+      border-radius: 999px;
+      color: #E5DDF5;
+      font-size: .82rem;
+      letter-spacing: .08em;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #A994E2; box-shadow: 0 0 14px #A994E288;
+    }
+    .message { margin: 22px 0 0; color: #AAA4B5; line-height: 1.7; }
+    .build {
+      display: grid;
+      gap: 9px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #393541;
+    }
+    .build-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .build-label { color: #888291; font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; }
+    code { color: #D8CFF0; font-size: .78rem; overflow-wrap: anywhere; }
+    footer { margin-top: 34px; color: #77727F; font-size: .75rem; }
+    @media (max-width: 420px) {
+      main { padding: 28px 22px; }
+      .build-row { grid-template-columns: 1fr; gap: 3px; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <svg class="orbit-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <ellipse cx="32" cy="32" rx="27" ry="11" stroke="currentColor" stroke-width="2.2" transform="rotate(-32 32 32)"/>
       <ellipse cx="32" cy="32" rx="27" ry="11" stroke="currentColor" stroke-width="2.2" transform="rotate(32 32 32)"/>
       <circle cx="32" cy="32" r="5.2" fill="currentColor"/>
       <circle cx="54" cy="20" r="3.5" fill="currentColor"/>
     </svg>
+    <p class="eyebrow">Notion dashboard · deployment smoke test</p>
     <h1>ORBIT</h1>
-    <div class="tagline">One Core. Many Worlds.</div>
-    <div class="status"><span class="dot"></span> Publish target initialized</div>
-    <p>This repository is the public deployment destination for the Orbit applications. The applications will appear here after the monorepo and deployment workflow are connected.</p>
-    <footer>Orbit · Static deployment</footer>
+    <p class="tagline">One Core. Many Worlds.</p>
+    <div class="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>PRODUCTION ENVIRONMENT · PUBLISH PIPELINE CONNECTED</span>
+    </div>
+    <p class="message">
+      This temporary page confirms that the private Orbit source repository can build,
+      publish and verify a static artifact through GitHub Actions and GitHub Pages.
+      The actual Orbit dashboard will replace this smoke test.
+    </p>
+    <section class="build" aria-label="Build information">
+      <div class="build-row">
+        <span class="build-label">Environment</span>
+        <code>PRODUCTION</code>
+      </div>
+      <div class="build-row">
+        <span class="build-label">Version</span>
+        <code>0.1.0</code>
+      </div>
+      <div class="build-row">
+        <span class="build-label">Source SHA</span>
+        <code>c2dc6be9694bcf3310bae9a0b61233d694928177</code>
+      </div>
+    </section>
+    <footer>Orbit · Private source, public static deployment</footer>
   </main>
 </body>
 </html>
