@@ -16,34 +16,46 @@ if(current==='test'&&explicit){root.dataset.launchState='redirecting';location.r
 if(current==='production'&&!explicit&&standalone&&preferred==='test'){root.dataset.launchState='redirecting';location.replace(new URL('launcher-test/',base).href);return}
 try{localStorage.setItem(modeKey,current)}catch{}
 if(explicit){requested.searchParams.delete('mode');history.replaceState(history.state,'',requested.href)}
-// An installed launcher gets one deliberate welcome, not one per window.
+// An installed launcher gets one deliberate welcome per browser profile.
+// Revision 2 gives existing installations the corrected welcome exactly once.
 const navigation=performance.getEntriesByType('navigation')[0];
 if(standalone&&!explicit&&navigation?.type!=='back_forward'){
-  const seenKey='orbit-launcher:welcome-seen';
+  const seenKey='orbit-launcher:welcome-v2-seen';
   let seen=false;
   try{seen=localStorage.getItem(seenKey)==='1'||sessionStorage.getItem(seenKey)==='1'}catch{}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const welcome=!seen&&!reduced&&(!navigation||navigation.type==='navigate');
-  const started=performance.now();
+  const first=!seen&&(!navigation||navigation.type==='navigate');
+  const welcome=first&&!reduced;
   let ready=false;
   root.dataset.launchState=welcome?'intro':'pending';
   // A fast subsequent launch does not show a splash or impose a minimum wait.
   const slowTimer=setTimeout(()=>{if(!ready&&root.dataset.launchState==='pending')root.dataset.launchState='loading'},300);
   const busyTimer=setTimeout(()=>{if(!ready)root.dataset.startupBusy='true'},1200);
+  const rememberWelcome=()=>{
+    try{localStorage.setItem(seenKey,'1')}catch{}
+    try{sessionStorage.setItem(seenKey,'1')}catch{}
+  };
   const clear=()=>{delete root.dataset.launchState;delete root.dataset.startupBusy};
   const reveal=()=>{
-    if(root.dataset.launchState==='pending'||reduced||document.hidden){clear();return}
+    if(!root.dataset.launchState)return;
+    if(document.hidden){clear();return}
+    if(first)rememberWelcome();
+    if(root.dataset.launchState==='pending'||reduced){clear();return}
     delete root.dataset.startupBusy;
     root.dataset.launchState='revealing';
-    setTimeout(clear,360);
+    setTimeout(clear,420);
   };
   document.addEventListener('DOMContentLoaded',()=>{
     ready=true;clearTimeout(slowTimer);clearTimeout(busyTimer);
-    try{localStorage.setItem(seenKey,'1')}catch{}
-    try{sessionStorage.setItem(seenKey,'1')}catch{}
+    delete root.dataset.startupBusy;
     if(welcome&&!document.hidden){
-      const remaining=Math.max(0,420-(performance.now()-started));
-      if(remaining>0){setTimeout(reveal,remaining);return}
+      // Wait until the inline logo has had a rendering opportunity. Do not
+      // count document parsing or the initial native splash against this hold.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(document.hidden||root.dataset.launchState!=='intro'){clear();return}
+        setTimeout(reveal,850);
+      }));
+      return;
     }
     reveal();
   },{once:true});
@@ -51,8 +63,8 @@ if(standalone&&!explicit&&navigation?.type!=='back_forward'){
 }
 })();
 </script>
-<meta name="orbit-version" content="1.0.3">
-<meta name="orbit-source-commit" content="55dd77cbc5806fed5e63027ca9c6a624fa5510c7">
+<meta name="orbit-version" content="1.0.4">
+<meta name="orbit-source-commit" content="e881b9e2d08729c00699add0990968dee4dc951c">
 <title>Orbit</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./orbit-icon.svg" type="image/svg+xml">
@@ -76,9 +88,9 @@ html[data-launch-state=redirecting] .shell{visibility:hidden}
 html[data-startup-busy=true] .startup-progress{display:block;animation:orbit-startup-spin 1.5s linear infinite}
 html:is([data-launch-state=intro],[data-launch-state=loading],[data-launch-state=revealing]) .startup-splash{display:flex}
 html:is([data-launch-state=intro],[data-launch-state=loading]) .shell{visibility:hidden}
-html[data-launch-state=revealing] .startup-splash{animation:orbit-startup-exit 360ms cubic-bezier(.22,.61,.36,1) both;pointer-events:none}
-html[data-launch-state=revealing] .startup-mark{animation:orbit-startup-mark 360ms cubic-bezier(.22,.61,.36,1) both}
-html[data-launch-state=revealing] .shell{animation:orbit-startup-content 360ms cubic-bezier(.22,.61,.36,1) both}
+html[data-launch-state=revealing] .startup-splash{animation:orbit-startup-exit 420ms cubic-bezier(.22,.61,.36,1) both;pointer-events:none}
+html[data-launch-state=revealing] .startup-mark{animation:orbit-startup-mark 420ms cubic-bezier(.22,.61,.36,1) both}
+html[data-launch-state=revealing] .shell{animation:orbit-startup-content 420ms cubic-bezier(.22,.61,.36,1) both}
 @keyframes orbit-startup-exit{from{opacity:1}to{opacity:0}}
 @keyframes orbit-startup-mark{from{transform:scale(1)}to{transform:scale(.94)}}
 @keyframes orbit-startup-content{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
@@ -111,7 +123,7 @@ html[data-launch-state=revealing] .shell{animation:orbit-startup-content 360ms c
 </div>
 <div class="future"><svg aria-hidden="true"><use href="#core"/></svg><span data-i18n="future">Room for new worlds.</span></div>
 <button class="install" id="install" hidden><svg aria-hidden="true"><use href="#download"/></svg><span data-i18n="install">Install Orbit</span></button>
-<footer class="foot"><span><span data-i18n="ecosystem">ORBIT ECOSYSTEM</span> · <span id="launcherVersion">1.0.3</span></span><span><i class="dot"></i><span data-i18n="production">Production</span></span></footer>
+<footer class="foot"><span><span data-i18n="ecosystem">ORBIT ECOSYSTEM</span> · <span id="launcherVersion">1.0.4</span></span><span><i class="dot"></i><span data-i18n="production">Production</span></span></footer>
 </main>
 <dialog class="settings" id="settings"><h2 data-i18n="settings">Settings</h2><p data-i18n="language">Language</p><button data-language-choice="en" data-i18n="english">English</button><button data-language-choice="de" data-i18n="german">Deutsch</button><p data-i18n="appearance">Appearance</p><button data-theme-choice="dark" data-i18n="dark">Dark</button><button data-theme-choice="light" data-i18n="light">Light</button><button data-theme-choice="system" data-i18n="system">System</button><p data-i18n="environment">Environment</p><button data-environment-choice="production" data-i18n="production">Production</button><button data-environment-choice="test" data-i18n="test">Test</button><p data-i18n="environmentHelp">Switch the Orbit launcher environment. Your app links remain available in either mode.</p><p id="installHelp" data-i18n="installHelp">Installation: Open the Chrome menu and select “Install app” or “Add to home screen”.</p><button id="closeSettings" data-i18n="close">Close</button></dialog>
 <script>

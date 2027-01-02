@@ -1,4 +1,4 @@
-const CACHE='orbit-launcher-production-55dd77cbc5806fed5e63027ca9c6a624fa5510c7';
+const CACHE='orbit-launcher-production-e881b9e2d08729c00699add0990968dee4dc951c';
 const PREFIX='orbit-launcher-production-';
 const scope=new URL(self.registration.scope);
 const files=['index.html','orbit-icon.svg','orbit-icon-192.png','orbit-icon-512.png'];
