@@ -4,16 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17191e">
+<meta name="color-scheme" content="dark light">
+<style>html{min-height:100%;background:#17191e;color-scheme:dark}html[data-theme="light"]{background:#f4f3f8;color-scheme:light}</style>
 <script>
-(()=>{const root=document.documentElement;const current=root.dataset.environment;const modeKey='orbit-launcher:environment';const base=new URL(current==='test'?'../':'./',location.href);const requested=new URL(location.href);const explicit=requested.searchParams.get('mode')==='production';const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let preferred=null;try{preferred=localStorage.getItem(modeKey)}catch{}
-if(current==='test'&&explicit){location.replace(new URL('./?mode=production',base).href);return}
-if(current==='production'&&!explicit&&standalone&&preferred==='test'){location.replace(new URL('launcher-test/',base).href);return}
+(()=>{const root=document.documentElement;const current=root.dataset.environment;const modeKey='orbit-launcher:environment';const base=new URL(current==='test'?'../':'./',location.href);const requested=new URL(location.href);const explicit=requested.searchParams.get('mode')==='production';const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let preferred=null;let theme='dark';try{preferred=localStorage.getItem(modeKey);theme=localStorage.getItem('orbit-launcher:theme')||'dark'}catch{}
+const light=theme==='light'||(theme==='system'&&!matchMedia('(prefers-color-scheme: dark)').matches);
+root.dataset.theme=light?'light':'dark';
+document.querySelector('meta[name=theme-color]').content=light?'#f4f3f8':'#17191e';
+document.querySelector('meta[name=color-scheme]').content=light?'light':'dark';
+if(current==='test'&&explicit){root.dataset.launchState='redirecting';location.replace(new URL('./?mode=production',base).href);return}
+if(current==='production'&&!explicit&&standalone&&preferred==='test'){root.dataset.launchState='redirecting';location.replace(new URL('launcher-test/',base).href);return}
 try{localStorage.setItem(modeKey,current)}catch{}
 if(explicit){requested.searchParams.delete('mode');history.replaceState(history.state,'',requested.href)}
+// The native Android splash is controlled by the OS. Continue it briefly in
+// the web document once per installed window, never on warm resume or reload.
+const navigation=performance.getEntriesByType('navigation')[0];
+if(standalone&&(!navigation||navigation.type==='navigate')&&!explicit){
+  let seen=false;
+  try{seen=sessionStorage.getItem('orbit-launcher:startup-seen')==='1';sessionStorage.setItem('orbit-launcher:startup-seen','1')}catch{}
+  if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)root.dataset.launchState='intro';
+}
 })();
 </script>
-<meta name="orbit-version" content="1.0.1-test.5">
-<meta name="orbit-source-commit" content="84683bb5e4cb6cbe89c80d30107140aee413b1b5">
+<meta name="orbit-version" content="1.0.2-test.6">
+<meta name="orbit-source-commit" content="882ca9bf3fb5ebe0893b0e8238711838480dc1a6">
 <title>Orbit</title>
 
 <link rel="icon" href="./orbit-icon.svg" type="image/svg+xml">
@@ -25,6 +39,21 @@ if(explicit){requested.searchParams.delete('mode');history.replaceState(history.
 @media(min-width:650px){.shell{padding-top:40px}.hero{min-height:180px;padding-top:90px}.app-card{grid-template-columns:64px minmax(0,1fr) 250px;align-items:center;gap:16px;padding:18px}.app-icon{grid-row:auto;width:64px;height:64px}.app-title strong{font-size:19px}.actions{grid-column:3}.planet{width:390px;height:390px;top:-235px}}
 @media(max-width:350px){.shell{padding-left:12px;padding-right:12px}.app-card{grid-template-columns:42px 1fr;padding:10px;gap:9px}.app-icon{width:42px;height:42px}.environment{font-size:11px}.environment small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Paint an opaque, theme-matched surface before and throughout navigation. */
+html,body{min-height:100%;background:var(--bg)}
+body{min-height:100vh;min-height:100dvh}
+html[data-launch-state=redirecting] .shell{visibility:hidden}
+.startup-splash{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:var(--bg);pointer-events:auto}
+.startup-mark{width:clamp(112px,30vw,144px);aspect-ratio:1;border-radius:50%;overflow:hidden}
+.startup-mark svg{width:100%;height:100%;stroke:none;fill:initial}
+html[data-launch-state=intro] .startup-splash{display:flex;animation:orbit-startup-exit 780ms cubic-bezier(.22,.61,.36,1) both}
+html[data-launch-state=intro] .startup-mark{animation:orbit-startup-mark 780ms cubic-bezier(.22,.61,.36,1) both}
+html[data-launch-state=intro] .shell{animation:orbit-startup-content 360ms cubic-bezier(.22,.61,.36,1) 420ms both}
+@keyframes orbit-startup-exit{0%,54%{opacity:1;visibility:visible}99%{visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes orbit-startup-mark{0%,54%{transform:scale(1)}100%{transform:scale(.94)}}
+@keyframes orbit-startup-content{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html[data-launch-state=intro] .startup-splash{display:none}html[data-launch-state=intro] .shell{animation:none}}
 </style>
 </head>
 <body>
@@ -39,6 +68,7 @@ if(explicit){requested.searchParams.delete('mode');history.replaceState(history.
 <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9zM2 13l10 6 10-6M2 17l10 6 10-6"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
 </svg>
+<div class="startup-splash" id="startupSplash" aria-hidden="true"><div class="startup-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#29283b"/><stop offset="1" stop-color="#13151e"/></linearGradient><linearGradient id="fg" x2=".8" y2="1"><stop stop-color="#c5aff7"/><stop offset="1" stop-color="#9581cd"/></linearGradient></defs><rect width="100" height="100" fill="url(#bg)"/><g transform="translate(50 50) scale(0.82) translate(-50 -50)" fill="none" stroke="url(#fg)" stroke-width="4.8" stroke-linecap="round"><path d="M24.285 65.451A30 30 0 0 1 54.175 20.292"/><path d="M75.715 34.549A30 30 0 0 1 45.825 79.708"/><circle cx="50.000" cy="50.000" r="8.5"/><circle cx="28.420" cy="70.840" r="5.2"/><circle cx="71.580" cy="29.160" r="5.2"/></g></svg></div></div>
 <main class="shell">
 <header class="top"><div class="brand"><svg aria-hidden="true"><use href="#core"/></svg></div><div class="brand-text"><strong>Orbit</strong><span data-i18n="tagline">Your app ecosystem</span></div><button class="icon-button" id="settingsButton" aria-label="Settings" data-i18n-aria="settings"><svg aria-hidden="true"><use href="#settings-icon"/></svg></button></header>
 <section class="hero"><div class="planet" aria-hidden="true"></div><h1 data-i18n="heroTitle">Your universe.</h1><p data-i18n="heroSubtitle">All your applications in one place.</p></section>
@@ -50,7 +80,7 @@ if(explicit){requested.searchParams.delete('mode');history.replaceState(history.
 </div>
 <div class="future"><svg aria-hidden="true"><use href="#core"/></svg><span data-i18n="future">Room for new worlds.</span></div>
 <button class="install" id="install" hidden><svg aria-hidden="true"><use href="#download"/></svg><span data-i18n="install">Install Orbit</span></button>
-<footer class="foot"><span><span data-i18n="ecosystem">ORBIT ECOSYSTEM</span> · <span id="launcherVersion">1.0.1-test.5</span></span><span><i class="dot"></i><span data-i18n="test">Test</span></span></footer>
+<footer class="foot"><span><span data-i18n="ecosystem">ORBIT ECOSYSTEM</span> · <span id="launcherVersion">1.0.2-test.6</span></span><span><i class="dot"></i><span data-i18n="test">Test</span></span></footer>
 </main>
 <dialog class="settings" id="settings"><h2 data-i18n="settings">Settings</h2><p data-i18n="language">Language</p><button data-language-choice="en" data-i18n="english">English</button><button data-language-choice="de" data-i18n="german">Deutsch</button><p data-i18n="appearance">Appearance</p><button data-theme-choice="dark" data-i18n="dark">Dark</button><button data-theme-choice="light" data-i18n="light">Light</button><button data-theme-choice="system" data-i18n="system">System</button><p data-i18n="environment">Environment</p><button data-environment-choice="production" data-i18n="production">Production</button><button data-environment-choice="test" data-i18n="test">Test</button><p data-i18n="environmentHelp">Switch the Orbit launcher environment. Your app links remain available in either mode.</p><p id="installHelp" data-i18n="installHelp">Installation: Open the Chrome menu and select “Install app” or “Add to home screen”.</p><button id="closeSettings" data-i18n="close">Close</button></dialog>
 <script>
@@ -60,9 +90,17 @@ const languageKey='orbit-launcher:language';
 let language='en';try{if(localStorage.getItem(languageKey)==='de')language='de'}catch{}
 const t=key=>translations[language][key]||translations.en[key]||key;
 function applyLanguage(){root.lang=language;for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);for(const node of document.querySelectorAll('[data-i18n-aria]'))node.setAttribute('aria-label',t(node.dataset.i18nAria));for(const link of document.querySelectorAll('[data-version-meta]')){link.setAttribute('aria-label',t(link.dataset.mode==='test'?'openTest':'openProduction').replace('{app}',t(link.dataset.app)));const out=link.querySelector('small');if(out.dataset.status)out.title=t(out.dataset.status)}for(const b of document.querySelectorAll('[data-language-choice]'))b.setAttribute('aria-pressed',String(b.dataset.languageChoice===language))}
+// Finish the web-only intro even if CSS animation events are interrupted.
+const splash=document.getElementById('startupSplash');
+const finishStartup=()=>{if(root.dataset.launchState==='intro')delete root.dataset.launchState};
+if(root.dataset.launchState==='intro'){
+  splash.addEventListener('animationend',event=>{if(event.target===splash)finishStartup()});
+  setTimeout(finishStartup,1000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishStartup()});
+}
 applyLanguage();for(const b of document.querySelectorAll('[data-language-choice]'))b.onclick=()=>{language=b.dataset.languageChoice;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()};
 const currentEnvironment=root.dataset.environment;for(const b of document.querySelectorAll('[data-environment-choice]')){b.setAttribute('aria-pressed',String(b.dataset.environmentChoice===currentEnvironment));b.onclick=()=>{const target=b.dataset.environmentChoice;if(target===currentEnvironment)return;try{localStorage.setItem('orbit-launcher:environment',target)}catch{}const base=new URL(currentEnvironment==='test'?'../':'./',location.href);location.replace(new URL(target==='test'?'launcher-test/':'./?mode=production',base).href)}}
-function applyTheme(){root.dataset.theme=theme==='system'?(themeMedia.matches?'dark':'light'):theme==='light'?'light':'dark';document.querySelector('meta[name=theme-color]').content=root.dataset.theme==='light'?'#f4f3f8':'#17191e';for(const b of document.querySelectorAll('[data-theme-choice]'))b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme))}
+function applyTheme(){root.dataset.theme=theme==='system'?(themeMedia.matches?'dark':'light'):theme==='light'?'light':'dark';document.querySelector('meta[name=theme-color]').content=root.dataset.theme==='light'?'#f4f3f8':'#17191e';document.querySelector('meta[name=color-scheme]').content=root.dataset.theme;for(const b of document.querySelectorAll('[data-theme-choice]'))b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme))}
 applyTheme();themeMedia.addEventListener('change',applyTheme);const settings=document.getElementById('settings');document.getElementById('settingsButton').onclick=()=>settings.showModal();document.getElementById('closeSettings').onclick=()=>settings.close();for(const b of document.querySelectorAll('[data-theme-choice]'))b.onclick=()=>{theme=b.dataset.themeChoice;try{localStorage.setItem(themeKey,theme)}catch{}applyTheme()};
 const install=document.getElementById('install');let prompt=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;function installState(){const hidden=standalone||currentEnvironment==='test';install.hidden=hidden;document.getElementById('installHelp').hidden=hidden}installState();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(currentEnvironment==='test')return;prompt=e;install.hidden=false});window.addEventListener('appinstalled',()=>{prompt=null;install.hidden=true;document.getElementById('installHelp').hidden=true});install.onclick=async()=>{if(prompt){const p=prompt;prompt=null;await p.prompt()}else settings.showModal()};
 async function version(link){const out=link.querySelector('small');try{const url=new URL(link.href);url.search='';url.hash='';const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('HTTP '+response.status);const html=new DOMParser().parseFromString(await response.text(),'text/html');const value=html.querySelector('meta[name="'+link.dataset.versionMeta+'"]')?.content;if(!value||!/^\d+\.\d+\.\d+(?:-test\.\d+)?$/.test(value))throw Error('Version missing');out.textContent=value;out.dataset.status='publishedVersion';out.title=t(out.dataset.status)}catch{out.textContent='—';out.dataset.status='versionUnavailable';out.title=t(out.dataset.status)}}
