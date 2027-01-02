@@ -1,7 +1,8 @@
-const CACHE='orbit-launcher-test-ea12b9a71f632ae57e3ec766ced9abc34722756d';
+const CACHE='orbit-launcher-test-c620d6b8367fac537f51a952a97db3ee82d34f9b';
 const PREFIX='orbit-launcher-test-';
 const scope=new URL(self.registration.scope);
-const files=['index.html','manifest.webmanifest','orbit-icon.svg','orbit-icon-192.png','orbit-icon-512.png'];
+const files=['index.html','orbit-icon.svg','orbit-icon-192.png','orbit-icon-512.png'];
+if('test'==='production')files.push('manifest.webmanifest');
 const allowed=new Set(['',...files].map(file=>new URL(file,scope).pathname));
 const index=new URL('index.html',scope).href;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(files.map(file=>new URL(file,scope).href))).then(()=>self.skipWaiting())));
