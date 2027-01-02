@@ -12,8 +12,8 @@ try{localStorage.setItem(modeKey,current)}catch{}
 if(explicit){requested.searchParams.delete('mode');history.replaceState(history.state,'',requested.href)}
 })();
 </script>
-<meta name="orbit-version" content="1.0.0-test.2">
-<meta name="orbit-source-commit" content="c620d6b8367fac537f51a952a97db3ee82d34f9b">
+<meta name="orbit-version" content="1.0.0-test.3">
+<meta name="orbit-source-commit" content="8e0e5a6e80791695364d7dec1c5bf86bb28cdaf2">
 <title>Orbit</title>
 
 <link rel="icon" href="./orbit-icon.svg" type="image/svg+xml">
@@ -50,7 +50,7 @@ if(explicit){requested.searchParams.delete('mode');history.replaceState(history.
 </div>
 <div class="future"><svg aria-hidden="true"><use href="#core"/></svg><span data-i18n="future">Room for new worlds.</span></div>
 <button class="install" id="install" hidden><svg aria-hidden="true"><use href="#download"/></svg><span data-i18n="install">Install Orbit</span></button>
-<footer class="foot"><span><span data-i18n="ecosystem">ORBIT ECOSYSTEM</span> · <span id="launcherVersion">1.0.0-test.2</span></span><span><i class="dot"></i><span data-i18n="test">Test</span></span></footer>
+<footer class="foot"><span><span data-i18n="ecosystem">ORBIT ECOSYSTEM</span> · <span id="launcherVersion">1.0.0-test.3</span></span><span><i class="dot"></i><span data-i18n="test">Test</span></span></footer>
 </main>
 <dialog class="settings" id="settings"><h2 data-i18n="settings">Settings</h2><p data-i18n="language">Language</p><button data-language-choice="en" data-i18n="english">English</button><button data-language-choice="de" data-i18n="german">Deutsch</button><p data-i18n="appearance">Appearance</p><button data-theme-choice="dark" data-i18n="dark">Dark</button><button data-theme-choice="light" data-i18n="light">Light</button><button data-theme-choice="system" data-i18n="system">System</button><p data-i18n="environment">Environment</p><button data-environment-choice="production" data-i18n="production">Production</button><button data-environment-choice="test" data-i18n="test">Test</button><p data-i18n="environmentHelp">Switch the Orbit launcher environment. Your app links remain available in either mode.</p><p id="installHelp" data-i18n="installHelp">Installation: Open the Chrome menu and select “Install app” or “Add to home screen”.</p><button id="closeSettings" data-i18n="close">Close</button></dialog>
 <script>
