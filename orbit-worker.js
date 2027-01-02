@@ -1,4 +1,4 @@
-const CACHE='orbit-launcher-production-882ca9bf3fb5ebe0893b0e8238711838480dc1a6';
+const CACHE='orbit-launcher-production-55dd77cbc5806fed5e63027ca9c6a624fa5510c7';
 const PREFIX='orbit-launcher-production-';
 const scope=new URL(self.registration.scope);
 const files=['index.html','orbit-icon.svg','orbit-icon-192.png','orbit-icon-512.png'];
@@ -15,7 +15,15 @@ self.addEventListener('fetch',event=>{
   const key=navigation?index:new URL(url.pathname,scope.origin).href;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    try{const response=await fetch(event.request,{cache:'no-cache'});if(response.ok){await cache.put(key,response.clone());return response}}catch{}
-    return (await cache.match(key))||Response.error();
+    const cached=await cache.match(key);
+    // A cached launcher must not be held hostage by a slow network. First
+    // visits still use the network without an artificial response deadline.
+    const controller=navigation&&cached?new AbortController():null;
+    const timer=controller?setTimeout(()=>controller.abort(),1000):null;
+    try{
+      const response=await fetch(event.request,{cache:'no-cache',...(controller?{signal:controller.signal}:{})});
+      if(response.ok){await cache.put(key,response.clone());return response}
+    }catch{}finally{if(timer!==null)clearTimeout(timer)}
+    return cached||Response.error();
   })());
 });
