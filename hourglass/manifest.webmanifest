@@ -1,0 +1,20 @@
+{
+  "id": "/orbit-publish/hourglass/",
+  "name": "Hourglass",
+  "short_name": "Hourglass",
+  "description": "An offline hourglass timer with flowing sand and custom sessions.",
+  "lang": "en",
+  "start_url": "/orbit-publish/hourglass/",
+  "scope": "/orbit-publish/hourglass/",
+  "display": "standalone",
+  "theme_color": "#f8f6f0",
+  "background_color": "#f8f6f0",
+  "icons": [
+    {
+      "src": "/orbit-publish/hourglass/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
